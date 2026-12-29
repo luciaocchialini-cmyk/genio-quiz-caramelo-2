@@ -1,0 +1,15 @@
+{
+  "name": "Gênio Quiz Caramelo 2",
+  "short_name": "Caramelo 2",
+  "description": "50 perguntas, muito mais trollagem e um caramelo rindo de você.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "icons/caramelo-quiz-2-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/caramelo-quiz-2-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
