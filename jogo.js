@@ -3,6 +3,9 @@
 const $ = id => document.getElementById(id);
 const TOTAL = PERGUNTAS.length;
 const TELAS = ['menu', 'modos', 'como', 'creditos', 'jogo', 'fimjogo'];
+// texto comum ou, se começar com #, um desenho
+const poe = (e, t) => { if (t[0] === '#') { e.innerHTML = desenho(t.slice(1)); e.classList.add('comdes'); } else e.textContent = t; };
+const artes = t => t.split(' ').map(desenho).join('');
 const NOMES = { classico: 'Clássico', tranquilo: 'Tranquilo' };
 
 /* ---------- Progresso salvo ---------- */
@@ -61,7 +64,7 @@ function comeca(modo) {
   salva(); mostra();
 }
 
-const OSSO = c => `<svg viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(-40 16 16)" fill="${c ? '#45b8ea' : '#fff'}" stroke="#1d1714" stroke-width="2.4" stroke-linejoin="round"><path d="M9 13h14a4 4 0 1 1 5 3 4 4 0 1 1-5 3H9a4 4 0 1 1-5-3 4 4 0 1 1 5-3z"/></g></svg>`;
+const OSSO = c => `<svg viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(-40 16 16)" fill="${c ? '#d98c3b' : '#fff'}" stroke="#1d1714" stroke-width="2.4" stroke-linejoin="round"><path d="M9 13h14a4 4 0 1 1 5 3 4 4 0 1 1-5 3H9a4 4 0 1 1-5-3 4 4 0 1 1 5-3z"/></g></svg>`;
 
 function mostraVidas() {
   const r = mem.run;
@@ -95,11 +98,11 @@ function mostra() {
 
   $('rs').replaceChildren(...p.a.map((txt, k) => {
     const b = document.createElement('button');
-    b.textContent = txt;
+    poe(b, txt);
     b.onclick = () => responde(k, b);
     return b;
   }));
-  if (p.arte) { palco('<div class="arte"></div>').firstChild.textContent = p.arte; }
+  if (p.arte) { palco('<div class="arte"></div>').firstChild.innerHTML = artes(p.arte); }
   brinca(p, [...$('rs').children]);
 }
 
@@ -343,7 +346,7 @@ function brinca(p, bs) {
     const anda = b => { b.style.left = Math.random() * 82 + '%'; b.style.top = Math.random() * 82 + '%'; b.style.rotate = Math.random() * 360 + 'deg'; };
     for (let n = 0; n < p.total; n++) {
       const b = document.createElement('button');
-      b.textContent = '🪳'; b.setAttribute('aria-label', 'Barata'); anda(b);
+      b.innerHTML = desenho('barata'); b.setAttribute('aria-label', 'Barata'); anda(b);
       b.onpointerdown = () => {
         if (preso || !b.isConnected) return;
         b.remove(); somTec();
@@ -356,12 +359,12 @@ function brinca(p, bs) {
   }
   if (p.tipo === 'anuncios') {
     $('rs').hidden = true;
-    const textos = [['PARABÉNS!', 'Você é o visitante número 1.000.000!', '🎉'], ['Seu celular está com 87 vírus', 'E um deles é um cachorro.', '🦠'], ['Ração 50% OFF', 'Compre 2 e pague 4!', '🦴'], ['Este anúncio não fecha', 'Tente. Eu duvido.', '😎']];
+    const textos = [['PARABÉNS!', 'Você é o visitante número 1.000.000!', 'confete'], ['Seu celular está com 87 vírus', 'E um deles é um cachorro.', 'virus'], ['Ração 50% OFF', 'Compre 2 e pague 4!', 'osso'], ['Este anúncio não fecha', 'Tente. Eu duvido.', 'convencido']];
     const c = palco('<div class="anuncios"></div>').firstChild;
     textos.slice().reverse().forEach(([t, s, e], n) => {
       const d = document.createElement('div');
       d.className = 'anuncio'; d.style.transform = `translate(${(n % 2 ? 1 : -1) * n * 4}px,${n * 9}px) rotate(${[-3, 2, -1, 3][n]}deg)`;
-      d.innerHTML = `<button class="x" aria-label="Fechar anúncio">X</button><span>${e}</span><b>${t}</b><p>${s}</p><button class="clica">CLIQUE AQUI</button>`;
+      d.innerHTML = `<button class="x" aria-label="Fechar anúncio">X</button><span>${desenho(e)}</span><b>${t}</b><p>${s}</p><button class="clica">CLIQUE AQUI</button>`;
       let foge = n === 0 ? 3 : 0; // o último anúncio brinca com o X
       const x = d.querySelector('.x');
       x.onclick = ev => {
@@ -379,14 +382,14 @@ function brinca(p, bs) {
     $('rs').hidden = true;
     const N = 56, onde = 8 + Math.floor(Math.random() * 40);
     palco('<div class="caca">' + '<button></button>'.repeat(N) + '</div>').querySelectorAll('button').forEach((b, k) => {
-      b.textContent = p.grade[k === onde ? 1 : 0];
+      poe(b, p.grade[k === onde ? 1 : 0]);
       if (k === onde) b.dataset.alvo = '1';
       b.onclick = () => k === onde ? (b.style.background = '#3fbf5f', certo()) : errado(null, p.z[0]);
     });
   }
   if (p.tipo === 'digita') {
     $('rs').hidden = true;
-    const c = palco(`<div class="arte">${p.arte}</div><div class="casas">${'<b></b>'.repeat(p.palavra.length)}</div><div class="teclas"></div>`);
+    const c = palco(`<div class="arte">${artes(p.arte)}</div><div class="casas">${'<b></b>'.repeat(p.palavra.length)}</div><div class="teclas"></div>`);
     const t = c.querySelector('.teclas'), casas = c.querySelectorAll('.casas b');
     mistura([...new Set(p.palavra + p.extras)]).forEach(l => {
       const b = document.createElement('button');
@@ -403,7 +406,7 @@ function brinca(p, bs) {
   }
   if (p.tipo === 'bomba' || p.tipo === 'coragem') {
     let s = p.tipo === 'bomba' ? 12 : 7;
-    const c = palco(`<div class="arte treme">💣</div><div class="visor">${s}</div><div class="fios"></div>`), v = c.querySelector('.visor');
+    const c = palco(`<div class="arte treme">${desenho('bomba')}</div><div class="visor">${s}</div><div class="fios"></div>`), v = c.querySelector('.visor');
     if (p.fios) {
       $('rs').hidden = true;
       p.fios.forEach(([cor, nome], k) => {
@@ -418,13 +421,13 @@ function brinca(p, bs) {
       v.textContent = --s; somTec();
       if (s > 0) return;
       if (p.fios) return errado(null, 'BUM! Acabou o tempo.');
-      c.querySelector('.arte').textContent = '🎉'; $('q').textContent = 'Era confete!'; certo();
+      c.querySelector('.arte').innerHTML = desenho('confete'); $('q').textContent = 'Era confete!'; certo();
     }, 1000);
   }
   if (p.tipo === 'raspa') {
     const c = palco(`<div class="raspa"><b>${p.segredo}</b><canvas width="600" height="220" aria-label="Raspadinha"></canvas></div>`).querySelector('canvas'), x = c.getContext('2d');
     x.fillStyle = '#9aa3ad'; x.fillRect(0, 0, 600, 220);
-    x.fillStyle = '#fff'; x.font = '60px Patrick, sans-serif'; x.textAlign = 'center'; x.fillText('RASPE AQUI', 300, 130);
+    x.fillStyle = '#fff'; x.font = '56px Paint, sans-serif'; x.textAlign = 'center'; x.fillText('RASPE AQUI', 300, 130);
     x.globalCompositeOperation = 'destination-out'; x.lineWidth = 70; x.lineCap = 'round';
     const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * 600 / r.width, (e.clientY - r.top) * 220 / r.height]; };
     let u = null;
@@ -434,13 +437,13 @@ function brinca(p, bs) {
   }
   if (p.tipo === 'balao') {
     let n = 0;
-    const c = palco('<div class="arte balao">🎈</div><div class="conta">0</div>');
+    const c = palco(`<div class="arte balao">${desenho('balao')}</div><div class="conta">0</div>`);
     regra = (k, b) => {
       if (k === 0) {
         n++; somTec();
         c.firstChild.style.scale = 1 + n * .1;
         c.lastChild.textContent = n < 4 ? n : 'zzz…';
-        if (n > p.alvo) { c.firstChild.textContent = '💥'; errado(b, p.z[0]); }
+        if (n > p.alvo) { c.firstChild.innerHTML = desenho('bum'); errado(b, p.z[0]); }
         return true;
       }
       if (k !== p.c) return false;
@@ -450,19 +453,19 @@ function brinca(p, bs) {
     };
   }
   if (p.tipo === 'flash') {
-    const s = ['🍔', '🌭', '🍩', '🍟', '🍕', '🥪', '🧀', '🍉', '🌮', '🍕', '🥧', '🍪'], c = palco('<div class="arte">🍔</div>').firstChild;
+    const s = ['hamburguer', 'cachorroquente', 'rosquinha', 'batata', 'pizza', 'queijo', 'melancia', 'taco', 'pizza', 'rosquinha', 'melancia'], c = palco(`<div class="arte">${desenho('hamburguer')}</div>`).firstChild;
     let n = 0, saiu = 0;
     c.dataset.pizza = '';
     cada(() => {
       if (preso) return;
-      if (s[n % s.length] === '🍕') saiu = performance.now();
-      c.textContent = s[++n % s.length]; c.dataset.pizza = c.textContent === '🍕' ? '1' : '';
+      if (s[n % s.length] === 'pizza') saiu = performance.now();
+      const x = s[++n % s.length]; c.innerHTML = desenho(x); c.dataset.pizza = x === 'pizza' ? '1' : '';
     }, 850);
     regra = (k, b) => k === p.c && !c.dataset.pizza && performance.now() - saiu > 200 && (errado(b, p.z[0]), true); // 0,2 s de tolerância
   }
   if (p.tipo === 'bate') {
     let v = 0;
-    const c = palco('<div class="balde"><i></i><span>🪣</span></div>').querySelector('i');
+    const c = palco('<div class="balde"><i></i></div>').querySelector('i');
     cada(() => { if (preso) return; v = Math.max(0, v - 1.3); c.style.height = v + '%'; }, 100);
     regra = (k, b) => {
       if (k !== p.c) return false;
@@ -547,6 +550,7 @@ function final(modo, acertos, zoeira) {
 
 /* ---------- Botões fixos ---------- */
 $('ed').textContent = EDICAO.numero;
+$('enfeites').innerHTML = artes('bomba pizza barata raio');
 document.documentElement.style.setProperty('--cor', EDICAO.cor);
 let trollou = false; // a primeira trollagem é no próprio menu
 $('jogar').onclick = () => { if (trollou) { $('jogar').textContent = 'Começar'; return tela('modos'); } trollou = true; $('jogar').textContent = 'De novo!'; somTec(); };

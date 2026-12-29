@@ -14,10 +14,11 @@ Copie a pasta, mude o número, o id e a cor em `EDICAO` e troque as perguntas em
 ## Arquivos
 
 - `perguntas.js`: perguntas, piadas e títulos
+- `desenhos.js`: desenhos de tinta preta
 - `jogo.js`: motor do jogo
 - `index.html`: telas e visual
 
 ## Créditos
 
-Foto do caramelo: Tet, Wikimedia Commons (CC0). Fonte: Patrick Hand (OFL).
+Foto do caramelo: Tet, Wikimedia Commons (CC0). Desenhos e letra principal próprios; Patrick Hand (OFL) como reserva.
 Jogo de fã inspirado no Gênio Quiz, de André Birnfeld, com perguntas próprias. Não é um produto oficial.
