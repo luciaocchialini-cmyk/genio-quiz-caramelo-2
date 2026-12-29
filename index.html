@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Caramelo Quiz 2</title>
-<meta name="claude:search" content="Jogo de perguntas com muita trollagem, em português, com 50 perguntas: anúncios falsos, baratas na tela, bomba, raspadinha, botões que trocam de lugar, enigmas, filmes, marcas e esportes. O jogador escolhe o modo clássico, em que um erro volta ao começo, ou o tranquilo, com 3 vidas. Visual desenhado à mão, com placas de madeira, desenhos de tinta preta e um cachorro caramelo de chapéu de bobo. Quiz de humor, continuação da série Caramelo Quiz.">
+<meta name="claude:search" content="Jogo de perguntas com muita trollagem, em português e inglês, com 50 perguntas: anúncios falsos, baratas na tela, bomba, raspadinha, botões que trocam de lugar, enigmas, filmes, marcas e esportes. O jogador escolhe o modo clássico, em que um erro volta ao começo, ou o tranquilo, com 3 vidas. Visual desenhado à mão, com placas de madeira, desenhos de tinta preta e um cachorro caramelo de chapéu de bobo. Quiz de humor, continuação da série Caramelo Quiz.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="50 perguntas, muito mais trollagem e um caramelo rindo de você.">
 <meta name="theme-color" content="#ffffff">
@@ -53,6 +53,14 @@ a{color:inherit}
   #menu footer{grid-row:5}
   #menu footer{text-align:center}
 }
+
+#menu{position:relative}
+#menu h1{padding-top:50px}
+@media(min-width:721px){#menu h1{padding-top:20px}}
+#idioma{position:absolute;top:8px;right:12px;min-height:42px;padding:0 12px;border-width:4px;background:#fff;font-size:18px}
+@media(max-width:720px){#menu nav #continuar{font-size:18px;padding:0 6px}}
+@media(max-width:720px) and (max-height:800px){#menu{gap:10px}#menu nav{gap:11px}#menu nav:has(#continuar:not([hidden]))~#enfeites{display:none}}
+@media(max-height:700px){#menu{gap:8px}#menu nav #continuar{min-height:46px}#menu img{max-height:130px;object-fit:contain}}
 
 /* Modos, instruções e créditos */
 .topo{display:flex;align-items:center;gap:10px;min-height:56px}
@@ -162,6 +170,7 @@ dl{margin:0}dt{font-size:18px}dd{margin:0 0 12px;font-size:26px;}
 <body>
 
 <section id="menu">
+  <button class="b" id="idioma"></button>
   <h1><span>Caramelo</span><span class="nome">Quiz <span id="ed" style="display:inline">2</span></span></h1>
   <img src="caramelo-troll.png" alt="Cachorro vira-lata caramelo encarando você">
   <nav>
@@ -240,6 +249,7 @@ dl{margin:0}dt{font-size:18px}dd{margin:0 0 12px;font-size:26px;}
 
 <script src="desenhos.js"></script>
 <script src="perguntas.js"></script>
+<script src="ingles.js"></script>
 <script src="jogo.js"></script>
 </body>
 </html>

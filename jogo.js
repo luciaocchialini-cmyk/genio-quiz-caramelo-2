@@ -2,16 +2,22 @@
 {
 const $ = id => document.getElementById(id);
 const TOTAL = PERGUNTAS.length;
+
+/* ---------- Idioma ----------
+   T`texto` devolve a versão em inglês (ingles.js) quando o jogo está em inglês. */
+const ingles = () => mem.idioma === 'en';
+const T = (s, ...v) => { const k = s.join('{}'); let n = 0; return (ingles() && EN.textos[k] || k).replace(/\{\}/g, () => v[n++]); };
 const TELAS = ['menu', 'modos', 'como', 'creditos', 'jogo', 'fimjogo'];
 // texto comum ou, se começar com #, um desenho
 const poe = (e, t) => { if (t[0] === '#') { e.innerHTML = desenho(t.slice(1)); e.classList.add('comdes'); } else e.textContent = t; };
 const artes = t => t.split(' ').map(desenho).join('');
-const NOMES = { classico: 'Clássico', tranquilo: 'Tranquilo' };
+const NOMES = { get classico() { return T`Clássico`; }, get tranquilo() { return T`Tranquilo`; } };
 
 /* ---------- Progresso salvo ---------- */
 let mem = { rec: { classico: 0, tranquilo: 0 }, tent: { classico: 0, tranquilo: 0 }, som: true, run: null };
 try { Object.assign(mem, JSON.parse(localStorage.getItem(EDICAO.id)) || {}); } catch {}
 if (mem.v !== 1) { mem.v = 1; mem.run = null; } // aumente quando trocar as perguntas
+if (!mem.idioma) mem.idioma = /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en'; // primeira visita: idioma do aparelho
 const salva = () => { try { localStorage.setItem(EDICAO.id, JSON.stringify(mem)); } catch {} };
 
 /* ---------- Som ---------- */
@@ -46,10 +52,10 @@ function tela(id) {
   scrollTo(0, 0);
   if (id === 'menu') {
     $('continuar').hidden = !mem.run;
-    if (mem.run) $('continuar').textContent = `Continuar na pergunta ${mem.run.i + 1} (${NOMES[mem.run.modo]})`;
+    if (mem.run) $('continuar').textContent = T`Continuar na pergunta ${mem.run.i + 1} (${NOMES[mem.run.modo]})`;
   }
   if (id === 'modos') for (const [m, el] of [['classico', 'rc'], ['tranquilo', 'rt']])
-    $(el).textContent = mem.tent[m] ? `Recorde: ${mem.rec[m]} de ${TOTAL}. Tentativas: ${mem.tent[m]}.` : 'Ainda sem recorde.';
+    $(el).textContent = mem.tent[m] ? T`Recorde: ${mem.rec[m]} de ${TOTAL}. Tentativas: ${mem.tent[m]}.` : T`Ainda sem recorde.`;
 }
 
 /* ---------- Partida ---------- */
@@ -68,8 +74,8 @@ const OSSO = c => `<svg viewBox="0 0 32 32" aria-hidden="true"><g transform="rot
 
 function mostraVidas() {
   const r = mem.run;
-  $('vidas').innerHTML = r.modo === 'classico' ? 'Clássico' : [1, 2, 3].map(n => OSSO(n <= r.vidas)).join('');
-  $('vidas').setAttribute('aria-label', r.modo === 'classico' ? 'Modo clássico' : `${r.vidas} vidas`);
+  $('vidas').innerHTML = r.modo === 'classico' ? T`Clássico` : [1, 2, 3].map(n => OSSO(n <= r.vidas)).join('');
+  $('vidas').setAttribute('aria-label', r.modo === 'classico' ? T`Modo clássico` : T`${r.vidas} vidas`);
 }
 
 function mostra() {
@@ -110,7 +116,7 @@ function mostra() {
 function brinca(p, bs) {
   const alvo = bs[p.c];
   if (p.tipo === 'foge') {
-    const falas = ['Ops!', 'Quase!', 'Lento!', 'Tá bom, cansei.'];
+    const falas = [T`Ops!`, T`Quase!`, T`Lento!`, T`Tá bom, cansei.`];
     const caixa = $('rs');
     let f = 0;
     alvo.style.zIndex = 2;
@@ -149,7 +155,7 @@ function brinca(p, bs) {
 
   /* --- tempo --- */
   if (p.tipo === 'hoje') {
-    const d = n => { const x = new Date(); x.setDate(x.getDate() + n); return x.toLocaleDateString('pt-BR', { weekday: 'long' }); };
+    const d = n => { const x = new Date(); x.setDate(x.getDate() + n); return x.toLocaleDateString(ingles() ? 'en-US' : 'pt-BR', { weekday: 'long' }); };
     [d(-1), d(0), d(1), 'Dia de maldade'].forEach((t, k) => bs[k].textContent = t[0].toUpperCase() + t.slice(1));
   }
   if (p.tipo === 'semaforo') {
@@ -167,8 +173,8 @@ function brinca(p, bs) {
     regra = (k, b) => k === p.c && !$('palco').dataset.verde && (errado(b, p.z[0]), true);
   }
   if (p.tipo === 'cronometro') {
-    const v = palco('<div class="visor">0,0</div>').firstChild, t0 = performance.now();
-    const seg = () => (performance.now() - t0) / 1000, txt = s => s.toFixed(1).replace('.', ',');
+    const v = palco('<div class="visor">' + T`0,0` + '</div>').firstChild, t0 = performance.now();
+    const seg = () => (performance.now() - t0) / 1000, txt = s => s.toFixed(1).replace('.', T`,`);
     cada(() => { if (!preso) v.textContent = seg() < 2.5 ? txt(seg()) : '?,?'; }, 100);
     regra = (k, b) => {
       if (k !== p.c) return false;
@@ -315,10 +321,10 @@ function brinca(p, bs) {
   const mistura = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   if (p.tipo === 'muda') depois(() => { if (!preso) { $('q').textContent = p.q2; somTec(); } }, 2600);
   if (p.tipo === 'certeza') {
-    const etapas = [['Tem certeza?', ['Não', 'Sim', 'Não', 'Não'], 1], ['Certeza ABSOLUTA?', ['Não', 'Não', 'Não', 'Sim'], 3], ['Quer mudar de ideia?', ['Sim', 'Sim', 'Não', 'Sim'], 2]];
+    const etapas = [[T`Tem certeza?`, [T`Não`, T`Sim`, T`Não`, T`Não`], 1], [T`Certeza ABSOLUTA?`, [T`Não`, T`Não`, T`Não`, T`Sim`], 3], [T`Quer mudar de ideia?`, [T`Sim`, T`Sim`, T`Não`, T`Sim`], 2]];
     regra = (k, b) => {
       const ok = passo ? etapas[passo - 1][2] : p.c;
-      if (k !== ok) { if (!passo) return false; errado(b, 'Na dúvida, perdeu. Eu sou LINDO!'); return true; }
+      if (k !== ok) { if (!passo) return false; errado(b, T`Na dúvida, perdeu. Eu sou LINDO!`); return true; }
       if (passo === etapas.length) { certo(b); return true; }
       const e = etapas[passo++];
       $('q').textContent = e[0]; bs.forEach((x, n) => x.textContent = e[1][n]); somTec();
@@ -326,7 +332,7 @@ function brinca(p, bs) {
     };
   }
   if (p.tipo === 'trocou') regra = (k, b) => { // o primeiro toque só troca as placas de lugar
-    if (!passo) { passo = 1; bs.forEach((x, n) => x.textContent = p.a[3 - n]); $('fala').textContent = 'TROQUEI TUDO! Leia de novo.'; somTec(); return true; }
+    if (!passo) { passo = 1; bs.forEach((x, n) => x.textContent = p.a[3 - n]); $('fala').textContent = T`TROQUEI TUDO! Leia de novo.`; somTec(); return true; }
     if (k === 3 - p.c) certo(b); else errado(b, p.z[3 - k]);
     return true;
   };
@@ -338,7 +344,7 @@ function brinca(p, bs) {
   if (p.tipo === 'engorda') {
     const g = bs[(p.c + 1) % 4]; let e = 1;
     g.style.zIndex = 5;
-    cada(() => { if (preso) return; e += .22; if (e > 3.6) { e = 1; $('fala').textContent = 'BUUURP! Ele vai comer de novo!'; somTec(); } g.style.transform = `scale(${e})`; }, 400);
+    cada(() => { if (preso) return; e += .22; if (e > 3.6) { e = 1; $('fala').textContent = T`BUUURP! Ele vai comer de novo!`; somTec(); } g.style.transform = `scale(${e})`; }, 400);
   }
   if (p.tipo === 'baratas') {
     $('rs').hidden = true;
@@ -346,12 +352,12 @@ function brinca(p, bs) {
     const anda = b => { b.style.left = Math.random() * 82 + '%'; b.style.top = Math.random() * 82 + '%'; b.style.rotate = Math.random() * 360 + 'deg'; };
     for (let n = 0; n < p.total; n++) {
       const b = document.createElement('button');
-      b.innerHTML = desenho('barata'); b.setAttribute('aria-label', 'Barata'); anda(b);
+      b.innerHTML = desenho('barata'); b.setAttribute('aria-label', T`Barata`); anda(b);
       b.onpointerdown = () => {
         if (preso || !b.isConnected) return;
         b.remove(); somTec();
         const f = c.children.length;
-        if (f) $('fala').textContent = ['', 'Só mais UMA!', 'Eca!', 'Que nojo!', 'Peguei!', 'PLAFT!'][f]; else certo();
+        if (f) $('fala').textContent = ['', T`Só mais UMA!`, T`Eca!`, T`Que nojo!`, T`Peguei!`, T`PLAFT!`][f]; else certo();
       };
       c.append(b);
     }
@@ -359,22 +365,22 @@ function brinca(p, bs) {
   }
   if (p.tipo === 'anuncios') {
     $('rs').hidden = true;
-    const textos = [['PARABÉNS!', 'Você é o visitante número 1.000.000!', 'confete'], ['Seu celular está com 87 vírus', 'E um deles é um cachorro.', 'virus'], ['Ração 50% OFF', 'Compre 2 e pague 4!', 'osso'], ['Este anúncio não fecha', 'Tente. Eu duvido.', 'convencido']];
+    const textos = [[T`PARABÉNS!`, T`Você é o visitante número 1.000.000!`, 'confete'], [T`Seu celular está com 87 vírus`, T`E um deles é um cachorro.`, 'virus'], [T`Ração 50% OFF`, T`Compre 2 e pague 4!`, 'osso'], [T`Este anúncio não fecha`, T`Tente. Eu duvido.`, 'convencido']];
     const c = palco('<div class="anuncios"></div>').firstChild;
     textos.slice().reverse().forEach(([t, s, e], n) => {
       const d = document.createElement('div');
       d.className = 'anuncio'; d.style.transform = `translate(${(n % 2 ? 1 : -1) * n * 4}px,${n * 9}px) rotate(${[-3, 2, -1, 3][n]}deg)`;
-      d.innerHTML = `<button class="x" aria-label="Fechar anúncio">X</button><span>${desenho(e)}</span><b>${t}</b><p>${s}</p><button class="clica">CLIQUE AQUI</button>`;
+      d.innerHTML = `<button class="x" aria-label="${T`Fechar anúncio`}">X</button><span>${desenho(e)}</span><b>${t}</b><p>${s}</p><button class="clica">${T`CLIQUE AQUI`}</button>`;
       let foge = n === 0 ? 3 : 0; // o último anúncio brinca com o X
       const x = d.querySelector('.x');
       x.onclick = ev => {
         ev.stopPropagation();
         if (preso) return;
         somTec();
-        if (foge) { foge--; x.style.cssText = [['right:auto;left:8px'], ['top:auto;bottom:8px;right:auto;left:8px'], ['top:auto;bottom:8px']][foge][0]; $('fala').textContent = ['Tá bom, pode fechar.', 'Lento!', 'Ops!'][foge]; return; }
+        if (foge) { foge--; x.style.cssText = [['right:auto;left:8px'], ['top:auto;bottom:8px;right:auto;left:8px'], ['top:auto;bottom:8px']][foge][0]; $('fala').textContent = [T`Tá bom, pode fechar.`, T`Lento!`, T`Ops!`][foge]; return; }
         d.remove(); if (!c.children.length) certo();
       };
-      d.querySelector('.clica').onclick = () => errado(null, 'Clicou no anúncio! Agora você tem 88 vírus.');
+      d.querySelector('.clica').onclick = () => errado(null, T`Clicou no anúncio! Agora você tem 88 vírus.`);
       c.append(d);
     });
   }
@@ -420,14 +426,14 @@ function brinca(p, bs) {
       if (preso) return;
       v.textContent = --s; somTec();
       if (s > 0) return;
-      if (p.fios) return errado(null, 'BUM! Acabou o tempo.');
-      c.querySelector('.arte').innerHTML = desenho('confete'); $('q').textContent = 'Era confete!'; certo();
+      if (p.fios) return errado(null, T`BUM! Acabou o tempo.`);
+      c.querySelector('.arte').innerHTML = desenho('confete'); $('q').textContent = T`Era confete!`; certo();
     }, 1000);
   }
   if (p.tipo === 'raspa') {
-    const c = palco(`<div class="raspa"><b>${p.segredo}</b><canvas width="600" height="220" aria-label="Raspadinha"></canvas></div>`).querySelector('canvas'), x = c.getContext('2d');
+    const c = palco(`<div class="raspa"><b>${p.segredo}</b><canvas width="600" height="220" aria-label="${T`Raspadinha`}"></canvas></div>`).querySelector('canvas'), x = c.getContext('2d');
     x.fillStyle = '#9aa3ad'; x.fillRect(0, 0, 600, 220);
-    x.fillStyle = '#fff'; x.font = '56px Paint, sans-serif'; x.textAlign = 'center'; x.fillText('RASPE AQUI', 300, 130);
+    x.fillStyle = '#fff'; x.font = '56px Paint, sans-serif'; x.textAlign = 'center'; x.fillText(T`RASPE AQUI`, 300, 130);
     x.globalCompositeOperation = 'destination-out'; x.lineWidth = 70; x.lineCap = 'round';
     const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * 600 / r.width, (e.clientY - r.top) * 220 / r.height]; };
     let u = null;
@@ -448,7 +454,7 @@ function brinca(p, bs) {
       }
       if (k !== p.c) return false;
       c.lastChild.textContent = n;
-      if (n === p.alvo) certo(b); else errado(b, `Você parou no ${n}. Era para parar no ${p.alvo}!`);
+      if (n === p.alvo) certo(b); else errado(b, T`Você parou no ${n}. Era para parar no ${p.alvo}!`);
       return true;
     };
   }
@@ -477,12 +483,12 @@ function brinca(p, bs) {
   if (p.tipo === 'atras') {
     alvo.style.visibility = 'hidden';
     const d = $('dogq');
-    d.onclick = () => { if (preso) return; d.classList.add('saiu'); alvo.style.visibility = ''; $('fala').textContent = 'Tá bom, eu devolvo.'; somTec(); };
+    d.onclick = () => { if (preso) return; d.classList.add('saiu'); alvo.style.visibility = ''; $('fala').textContent = T`Tá bom, eu devolvo.`; somTec(); };
   }
   if (p.tipo === 'rachada') {
     palco('<svg class="racha" viewBox="0 0 400 800" preserveAspectRatio="none" aria-hidden="true"><path d="M230 330L170 250L190 170L110 90L90 0M230 330L300 240L290 150L350 60L340 0M230 330L320 350L360 320L400 340M230 330L250 450L210 540L260 660L230 800M230 330L130 380L80 350L0 400M170 250L240 215L300 240L320 350L250 450L130 380Z M190 170L290 150M80 350L110 210L190 170M210 540L100 520L80 350M360 320L340 480L250 450"/></svg>');
     toca([[900, 200, .12], [1400, 300, .1], [700, 90, .2]], 'square');
-    regra = (k, b) => { if (k !== p.c) return false; $('palco').innerHTML = '<div class="fita">FITA ADESIVA</div>'; $('q').textContent = 'Novinha em folha!'; certo(b); return true; };
+    regra = (k, b) => { if (k !== p.c) return false; $('palco').innerHTML = `<div class="fita">${T`FITA ADESIVA`}</div>`; $('q').textContent = T`Novinha em folha!`; certo(b); return true; };
   }
   if (p.tipo === 'chamada') { $('palco').firstChild.classList.add('treme'); cada(() => { if (!preso) toca([[880, 880, .1], [1100, 1100, .1], [880, 880, .1]]); }, 1100); }
 }
@@ -491,7 +497,7 @@ function responde(k, b) {
   if (preso) return;
   const p = PERGUNTAS[mem.run.i];
   if (regra && regra(k, b)) return;
-  if (b.dataset.fugiu === '1' && $('fala').textContent !== 'Tá bom, cansei.') return;
+  if (b.dataset.fugiu === '1' && $('fala').textContent !== T`Tá bom, cansei.`) return;
   if (b.dataset.fugiu === '1') { b.dataset.fugiu = 'parou'; return; } // o toque que cansou o botão ainda não vale
   if (p.tipo === 'ordem' && k === p.ordem[passo]) {
     b.classList.add('feito'); somTec();
@@ -527,7 +533,7 @@ function errado(b, zoeira) {
   $('jogo').classList.remove('escuro');
   const r = mem.run;
   const morreu = r.modo === 'classico' || --r.vidas === 0;
-  if (b) { b.classList.add('nao'); b.textContent = ['Errou!', 'Eu não!', 'Ha, ha!', 'Caiu!'][r.i % 4]; }
+  if (b) { b.classList.add('nao'); b.textContent = [T`Errou!`, T`Eu não!`, T`Ha, ha!`, T`Caiu!`][r.i % 4]; }
   $('fala').textContent = zoeira;
   if (morreu) mem.run = null;
   salva();
@@ -539,21 +545,42 @@ function errado(b, zoeira) {
 function final(modo, acertos, zoeira) {
   tela('fimjogo');
   const venceu = acertos === TOTAL;
-  $('ft').textContent = venceu ? 'Você zerou!' : 'Errou!';
-  $('zoa').textContent = venceu ? 'Você sobreviveu a todas as trollagens. O Caramelo já está planejando vingança.' : zoeira;
-  $('placar').textContent = `${NOMES[modo]}: ${acertos} de ${TOTAL} certas. Recorde: ${mem.rec[modo]}.`;
+  $('ft').textContent = venceu ? T`Você zerou!` : T`Errou!`;
+  $('zoa').textContent = venceu ? T`Você sobreviveu a todas as trollagens. O Caramelo já está planejando vingança.` : zoeira;
+  $('placar').textContent = T`${NOMES[modo]}: ${acertos} de ${TOTAL} certas. Recorde: ${mem.rec[modo]}.`;
   $('titulo').textContent = TITULOS.filter(t => acertos >= t[0]).pop()[1];
-  $('denovo').textContent = venceu ? 'Jogar de novo' : 'Voltar à pergunta 1';
+  $('denovo').textContent = venceu ? T`Jogar de novo` : T`Voltar à pergunta 1`;
   $('denovo').onclick = () => comeca(modo);
   if (venceu) toca([[523, 523, .12], [659, 659, .12], [784, 784, .12], [1046, 1046, .35]]);
 }
+
+/* ---------- Troca de idioma ---------- */
+const PT = { perguntas: [...PERGUNTAS], titulos: TITULOS.map(t => [...t]), elogios: [...ELOGIOS] };
+const fixos = []; // textos do index.html: [onde, original, como trocar]
+{
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) { const x = w.currentNode, s = x.data.trim(); if (s && x.parentNode.tagName !== 'SCRIPT') fixos.push([s, v => x.data = x.data.replace(x.data.trim(), () => v)]); }
+  for (const a of ['aria-label', 'alt']) document.querySelectorAll(`[${a}]`).forEach(e => e.getAttribute(a) && fixos.push([e.getAttribute(a), v => e.setAttribute(a, v)]));
+}
+function traduz() {
+  const en = ingles();
+  PERGUNTAS.splice(0, TOTAL, ...PT.perguntas.map((p, i) => en ? { ...p, ...EN.perguntas[i] } : p));
+  TITULOS.forEach((t, i) => t[1] = en ? EN.titulos[i] : PT.titulos[i][1]);
+  ELOGIOS.splice(0, ELOGIOS.length, ...(en ? EN.elogios : PT.elogios));
+  fixos.forEach(([s, poe]) => poe(en && EN.textos[s] || s));
+  document.documentElement.lang = en ? 'en' : 'pt-BR';
+  $('idioma').textContent = en ? 'Português' : 'English';
+  $('idioma').lang = en ? 'pt-BR' : 'en';
+}
+traduz();
+$('idioma').onclick = () => { mem.idioma = ingles() ? 'pt' : 'en'; salva(); traduz(); mostraSom(); tela('menu'); };
 
 /* ---------- Botões fixos ---------- */
 $('ed').textContent = EDICAO.numero;
 $('enfeites').innerHTML = artes('bomba pizza barata raio');
 document.documentElement.style.setProperty('--cor', EDICAO.cor);
 let trollou = false; // a primeira trollagem é no próprio menu
-$('jogar').onclick = () => { if (trollou) { $('jogar').textContent = 'Começar'; return tela('modos'); } trollou = true; $('jogar').textContent = 'De novo!'; somTec(); };
+$('jogar').onclick = () => { if (trollou) { $('jogar').textContent = T`Começar`; return tela('modos'); } trollou = true; $('jogar').textContent = T`De novo!`; somTec(); };
 $('bcomo').onclick = () => tela('como');
 $('bcred').onclick = () => tela('creditos');
 $('classico').onclick = () => comeca('classico');
@@ -570,7 +597,7 @@ function carinho() {
   if (preso || tipoAtual() !== 'carinho') return;
   if (++passo < 3) { $('fala').textContent = ['', 'Hmm… mais.', 'Atrás da orelha…'][passo]; somTec(); } else certo();
 }
-const mostraSom = () => $('som').textContent = mem.som ? 'Som: sim' : 'Som: não';
+const mostraSom = () => $('som').textContent = mem.som ? T`Som: sim` : T`Som: não`;
 $('som').onclick = () => {
   if (!preso && tipoAtual() === 'som') return certo(); // silêncio! não muda a preferência de som
   mem.som = !mem.som; salva(); mostraSom(); };

@@ -15,6 +15,7 @@ Copie a pasta, mude o número, o id e a cor em `EDICAO` e troque as perguntas em
 
 - `perguntas.js`: perguntas, piadas e títulos
 - `desenhos.js`: desenhos de tinta preta
+- `ingles.js`: textos em inglês, na mesma ordem das perguntas
 - `jogo.js`: motor do jogo
 - `index.html`: telas e visual
 
