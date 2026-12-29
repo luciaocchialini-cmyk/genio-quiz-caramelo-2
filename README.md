@@ -1,6 +1,6 @@
 <img src="icons/caramelo-quiz-2-512.png" alt="Cachorro caramelo" width="160">
 
-# Gênio Quiz Caramelo 2
+# Caramelo Quiz 2
 
 Quiz de humor com 50 perguntas e muita trollagem, para a turma de até 14 anos. Funciona no navegador e pode ser instalado na tela inicial.
 

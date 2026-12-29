@@ -1,4 +1,4 @@
-/* Motor do Gênio Quiz Caramelo. As perguntas ficam em perguntas.js. */
+/* Motor do Caramelo Quiz. As perguntas ficam em perguntas.js. */
 {
 const $ = id => document.getElementById(id);
 const TOTAL = PERGUNTAS.length;

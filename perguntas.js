@@ -1,4 +1,4 @@
-/* GÊNIO QUIZ CARAMELO: tudo o que muda de uma edição para a outra fica aqui.
+/* CARAMELO QUIZ: tudo o que muda de uma edição para a outra fica aqui.
 
    q = enunciado | a = as 4 respostas | c = posição da certa (0 a 3; -1 = não é um botão)
    z = zoeira para cada resposta errada | arte = nomes de desenhos de desenhos.js, separados por espaço (opcional)
